@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Despesas Mensais</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8c00 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff8e1;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            border: 2px solid #ff9800;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff5722 0%, #ff9800 100%);
+            color: #fff;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 3px solid #ff6f00;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            margin-bottom: 5px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            color: #ffeb3b;
+            font-weight: 500;
+        }
+
+        .resumo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: #fffde7;
+            border-bottom: 2px solid #ffcc80;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(255, 107, 0, 0.2);
+            text-align: center;
+            border: 1px solid #ffcc80;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        .card h3 {
+            color: #5d4037;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .valor {
+            font-size: 1.8em;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .saldo {
+            color: #ff6f00;
+        }
+
+        .despesas {
+            color: #d84315;
+        }
+
+        .receitas {
+            color: #ff8f00;
+        }
+
+        .form-section {
+            padding: 25px;
+            background: #fff8e1;
+        }
+
+        .form-section h2 {
+            color: #5d4037;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffcc80;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #5d4037;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffcc80;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff9800;
+            box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.2);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: auto;
+            accent-color: #ff9800;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 87, 34, 0.4);
+            background: linear-gradient(135deg, #ff8c00 0%, #ff3d00 100%);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .lista-despesas {
+            padding: 0 25px 25px;
+            background: #fff8e1;
+        }
+
+        .lista-despesas h2 {
+            color: #5d4037;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffcc80;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(255, 107, 0, 0.1);
+        }
+
+        th {
+            background: #fff3e0;
+            padding: 15px;
+            text-align: left;
+            color: #5d4037;
+            border-bottom: 2px solid #ffcc80;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #ffecb3;
+        }
+
+        tr:hover {
+            background-color: #fff8e1;
+        }
+
+        .categoria {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            background-color: #ffecb3;
+            color: #5d4037;
+        }
+
+        .btn-excluir {
+            background: #d84315;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: 600;
+        }
+
+        .btn-excluir:hover {
+            background: #bf360c;
+            transform: scale(1.05);
+        }
+
+        .filtros {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filtros select {
+            background: white;
+            border: 2px solid #ffcc80;
+            color: #5d4037;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #8d6e63;
+            font-style: italic;
+            background: white;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 2px dashed #ffcc80;
+        }
+
+        /* Estilos para as categorias com tema laranja/amarelo */
+        .categoria-alimentacao {
+            background-color: #fff3e0 !important;
+            color: #e65100 !important;
+            border: 1px solid #ffcc80;
+        }
+
+        .categoria-moradia {
+            background-color: #ffecb3 !important;
+            color: #f57c00 !important;
+            border: 1px solid #ffb74d;
+        }
+
+        .categoria-transporte {
+            background-color: #ffe0b2 !important;
+            color: #ef6c00 !important;
+            border: 1px solid #ff9800;
+        }
+
+        .categoria-lazer {
+            background-color: #ffccbc !important;
+            color: #d84315 !important;
+            border: 1px solid #ff8a65;
+        }
+
+        .categoria-saude {
+            background-color: #ffecb3 !important;
+            color: #ff8f00 !important;
+            border: 1px solid #ffd54f;
+        }
+
+        .categoria-educacao {
+            background-color: #fff9c4 !important;
+            color: #f9a825 !important;
+            border: 1px solid #fff59d;
+        }
+
+        .categoria-salario {
+            background-color: #c8e6c9 !important;
+            color: #2e7d32 !important;
+            border: 1px solid #a5d6a7;
+        }
+
+        .categoria-outros {
+            background-color: #f5f5f5 !important;
+            color: #616161 !important;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* Badge para tipo de transação */
+        .tipo-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .tipo-receita {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ff8f00;
+            border: 1px solid #ffb300;
+        }
+
+        .tipo-despesa {
+            background-color: rgba(216, 67, 21, 0.2);
+            color: #d84315;
+            border: 1px solid #ff5722;
+        }
+
+        @media (max-width: 600px) {
+            .resumo {
+                grid-template-columns: 1fr;
+            }
+            
+            .filtros {
+                flex-direction: column;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        /* Animação para nova transação */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        tr {
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Controle Financeiro</h1>
+            <p>Gerencie suas finanças com estilo vibrante!</p>
+        </header>
+
+        <div class="resumo">
+            <div class="card">
+                <h3>SALDO ATUAL</h3>
+                <div class="valor saldo" id="saldo">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <h3>RECEITAS TOTAIS</h3>
+                <div class="valor receitas" id="receitas">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <h3>DESPESAS TOTAIS</h3>
+                <div class="valor despesas" id="despesas">R$ 0,00</div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>➕ Adicionar Transação</h2>
+            <div class="form-group">
+                <label for="descricao">Descrição</label>
+                <input type="text" id="descricao" placeholder="Ex: Salário, Aluguel, Supermercado..." maxlength="50">
+            </div>
+
+            <div class="form-group">
+                <label for="valor">Valor (R$)</label>
+                <input type="number" id="valor" placeholder="0,00" step="0.01" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>Tipo</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="tipo-receita" name="tipo" value="receita" checked>
+                        <label for="tipo-receita" style="color: #ff8f00;">📈 Receita</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="tipo-despesa" name="tipo" value="despesa">
+                        <label for="tipo-despesa" style="color: #d84315;">📉 Despesa</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <select id="categoria">
+                    <option value="alimentacao">🍕 Alimentação</option>
+                    <option value="moradia">🏠 Moradia</option>
+                    <option value="transporte">🚗 Transporte</option>
+                    <option value="lazer">🎮 Lazer</option>
+                    <option value="saude">🏥 Saúde</option>
+                    <option value="educacao">📚 Educação</option>
+                    <option value="salario">💼 Salário</option>
+                    <option value="outros">📦 Outros</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data">Data</label>
+                <input type="date" id="data" value="">
+            </div>
+
+            <button class="btn" onclick="adicionarTransacao()">
+                🔥 Adicionar Transação
+            </button>
+        </div>
+
+        <div class="lista-despesas">
+            <h2>📋 Histórico de Transações</h2>
+            
+            <div class="filtros">
+                <select id="filtro-tipo" onchange="filtrarTransacoes()">
+                    <option value="todos">📊 Todos os tipos</option>
+                    <option value="receita">📈 Apenas receitas</option>
+                    <option value="despesa">📉 Apenas despesas</option>
+                </select>
+                <select id="filtro-categoria" onchange="filtrarTransacoes()">
+                    <option value="todos">🗂️ Todas categorias</option>
+                    <option value="alimentacao">🍕 Alimentação</option>
+                    <option value="moradia">🏠 Moradia</option>
+                    <option value="transporte">🚗 Transporte</option>
+                    <option value="lazer">🎮 Lazer</option>
+                    <option value="saude">🏥 Saúde</option>
+                    <option value="educacao">📚 Educação</option>
+                    <option value="salario">💼 Salário</option>
+                    <option value="outros">📦 Outros</option>
+                </select>
+            </div>
+
+            <div id="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>📅 Data</th>
+                            <th>📝 Descrição</th>
+                            <th>🏷️ Categoria</th>
+                            <th>📊 Tipo</th>
+                            <th>💰 Valor</th>
+                            <th>⚡ Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transacoes-lista">
+                        <!-- As transações serão inseridas aqui via JavaScript -->
+                    </tbody>
+                </table>
+                <div id="sem-dados" class="no-data">
+                    📭 Nenhuma transação cadastrada. Adicione sua primeira transação!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configurar data atual como padrão
+        document.getElementById('data').valueAsDate = new Date();
+
+        // Carregar transações do localStorage
+        let transacoes = JSON.parse(localStorage.getItem('transacoes')) || [];
+
+        // Função para formatar valores em Reais
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(valor);
+        }
+
+        // Função para formatar data
+        function formatarData(dataString) {
+            const data = new Date(dataString);
+            return data.toLocaleDateString('pt-BR');
+        }
+
+        // Função para mapear categorias com tema laranja/amarelo
+        function getCategoriaInfo(categoria) {
+            const categorias = {
+                'alimentacao': { 
+                    nome: 'Alimentação', 
+                    classe: 'categoria-alimentacao',
+                    emoji: '🍕'
+                },
+                'moradia': { 
+                    nome: 'Moradia', 
+                    classe: 'categoria-moradia',
+                    emoji: '🏠'
+                },
+                'transporte': { 
+                    nome: 'Transporte', 
+                    classe: 'categoria-transporte',
+                    emoji: '🚗'
+                },
+                'lazer': { 
+                    nome: 'Lazer', 
+                    classe: 'categoria-lazer',
+                    emoji: '🎮'
+                },
+                'saude': { 
+                    nome: 'Saúde', 
+                    classe: 'categoria-saude',
+                    emoji: '🏥'
+                },
+                'educacao': { 
+                    nome: 'Educação', 
+                    classe: 'categoria-educacao',
+                    emoji: '📚'
+                },
+                'salario': { 
+                    nome: 'Salário', 
+                    classe: 'categoria-salario',
+                    emoji: '💼'
+                },
+                'outros': { 
+                    nome: 'Outros', 
+                    classe: 'categoria-outros',
+                    emoji: '📦'
+                }
+            };
+            return categorias[categoria] || { 
+                nome: 'Outros', 
+                classe: 'categoria-outros',
+                emoji: '📦'
+            };
+        }
+
+        // Função para atualizar resumo
+        function atualizarResumo() {
+            let receitasTotal = 0;
+            let despesasTotal = 0;
+
+            transacoes.forEach(transacao => {
+                if (transacao.tipo === 'receita') {
+                    receitasTotal += transacao.valor;
+                } else {
+                    despesasTotal += transacao.valor;
+                }
+            });
+
+            const saldoTotal = receitasTotal - despesasTotal;
+
+            document.getElementById('saldo').textContent = formatarMoeda(saldoTotal);
+            document.getElementById('receitas').textContent = formatarMoeda(receitasTotal);
+            document.getElementById('despesas').textContent = formatarMoeda(despesasTotal);
+
+            // Atualizar cor do saldo
+            const saldoElement = document.getElementById('saldo');
+            saldoElement.className = 'valor ' + (saldoTotal >= 0 ? 'saldo' : 'despesas');
+        }
+
+        // Função para adicionar transação
+        function adicionarTransacao() {
+            const descricao = document.getElementById('descricao').value.trim();
+            const valorInput = document.getElementById('valor').value;
+            const tipo = document.querySelector('input[name="tipo"]:checked').value;
+            const categoria = document.getElementById('categoria').value;
+            const data = document.getElementById('data').value;
+
+            // Validações
+            if (!descricao) {
+                alert('Por favor, digite uma descrição!');
+                return;
+            }
+
+            if (!valorInput || parseFloat(valorInput) <= 0) {
+                alert('Por favor, digite um valor válido!');
+                return;
+            }
+
+            const valor = parseFloat(valorInput);
+
+            const novaTransacao = {
+                id: Date.now(),
+                descricao,
+                valor,
+                tipo,
+                categoria,
+                data,
+                dataCriacao: new Date().toISOString()
+            };
+
+            transacoes.unshift(novaTransacao); // Adicionar no início
+            salvarTransacoes();
+            renderizarTransacoes();
+            atualizarResumo();
+
+            // Limpar formulário
+            document.getElementById('descricao').value = '';
+            document.getElementById('valor').value = '';
+            document.getElementById('data').valueAsDate = new Date();
+            
+            // Focar na descrição
+            document.getElementById('descricao').focus();
+        }
+
+        // Função para excluir transação
+        function excluirTransacao(id) {
+            if (confirm('Tem certeza que deseja excluir esta transação?')) {
+                transacoes = transacoes.filter(t => t.id !== id);
+                salvarTransacoes();
+                renderizarTransacoes();
+                atualizarResumo();
+            }
+        }
+
+        // Função para salvar no localStorage
+        function salvarTransacoes() {
+            localStorage.setItem('transacoes', JSON.stringify(transacoes));
+        }
+
+        // Função para renderizar transações
+        function renderizarTransacoes() {
+            const lista = document.getElementById('transacoes-lista');
+            const semDados = document.getElementById('sem-dados');
+            
+            if (transacoes.length === 0) {
+                lista.innerHTML = '';
+                semDados.style.display = 'block';
+                return;
+            }
+
+            semDados.style.display = 'none';
+            
+            // Aplicar filtros
+            const filtroTipo = document.getElementById('filtro-tipo').value;
+            const filtroCategoria = document.getElementById('filtro-categoria').value;
+            
+            let transacoesFiltradas = transacoes;
+            
+            if (filtroTipo !== 'todos') {
+                transacoesFiltradas = transacoesFiltradas.filter(t => t.tipo === filtroTipo);
+            }
+            
+            if (filtroCategoria !== 'todos') {
+                transacoesFiltradas = transacoesFiltradas.filter(t => t.categoria === filtroCategoria);
+            }
+
+            lista.innerHTML = transacoesFiltradas.map(transacao => {
+                const categoriaInfo = getCategoriaInfo(transacao.categoria);
+                return `
+                    <tr>
+                        <td>${formatarData(transacao.data)}</td>
+                        <td><strong>${transacao.descricao}</strong></td>
+                        <td>
+                            <span class="categoria ${categoriaInfo.classe}">
+                                ${categoriaInfo.emoji} ${categoriaInfo.nome}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="tipo-badge ${transacao.tipo === 'receita' ? 'tipo-receita' : 'tipo-despesa'}">
+                                ${transacao.tipo === 'receita' ? '📈 Receita' : '📉 Despesa'}
+                            </span>
+                        </td>
+                        <td>
+                            <strong style="color: ${transacao.tipo === 'receita' ? '#ff8f00' : '#d84315'};">
+                                ${transacao.tipo === 'receita' ? '↑' : '↓'} ${formatarMoeda(transacao.valor)}
+                            </strong>
+                        </td>
+                        <td>
+                            <button class="btn-excluir" onclick="excluirTransacao(${transacao.id})" title="Excluir">
+                                🗑️ Excluir
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Função para filtrar transações
+        function filtrarTransacoes() {
+            renderizarTransacoes();
+        }
+
+        // Adicionar transação com Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && (
+                e.target.id === 'descricao' || 
+                e.target.id === 'valor' ||
+                e.target.id === 'categoria'
+            )) {
+                adicionarTransacao();
+            }
+        });
+
+        // Inicializar aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            atualizarResumo();
+            renderizarTransacoes();
+            
+            // Adicionar dados de exemplo se estiver vazio
+            if (transacoes.length === 0) {
+                // Opcional: adicionar transações de exemplo
+                // transacoes = [...];
+                // salvarTransacoes();
+                // renderizarTransacoes();
+                // atualizarResumo();
+            }
+        });
+    </script>
+</body>
+</html>
